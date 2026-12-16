@@ -13,8 +13,26 @@ ZooKeeper playbook for Ansible
 
 Support open source!
 
-NOTE: This role requires java support or the following role defined:
+NOTE: This role requires java (8 or later) support or the following role defined:
   - ansible-java
+
+## Security
+
+The role installs ZooKeeper 3.8.0 or later (3.9.7 by default) and configures it so that:
+
+- the client port binds only to `client_port_address` (default: the host's primary IPv4 address);
+- every client session must authenticate with SASL (DIGEST-MD5) as a user in
+  `zookeeper_sasl_users` (`{name: password}`); unauthenticated sessions are rejected.
+  Java clients from ZooKeeper 3.9 on also need `-Dzookeeper.fips-mode=false` to use DIGEST-MD5;
+- only the four-letter-word commands in `zookeeper_4lw_whitelist` (default `ruok,srvr`) are
+  answered, and the AdminServer is disabled;
+- when `zookeeper_hosts` has more than one entry, quorum and leader-election traffic uses mutual TLS.
+  Set `zookeeper_quorum_tls_cert`, `zookeeper_quorum_tls_key` (PEM) and `zookeeper_quorum_tls_ca`
+  (PEM). Use a CA dedicated to the ensemble: any certificate it signs can join the quorum.
+  Each member's certificate must list its IP address (and host name) as subject alternative names.
+
+Supply passwords and keys from a secret store such as Ansible Vault. They are written only to
+files readable by the `zookeeper` user.
 
 ## How to use this playbook?
 

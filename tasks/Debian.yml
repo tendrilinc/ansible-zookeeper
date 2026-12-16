@@ -3,6 +3,21 @@
   apt: update_cache=yes cache_valid_time={{apt_cache_timeout}}
   tags: bootstrap
 
+- name: Look up the ZooKeeper package version.
+  shell: >-
+    dpkg-query -W -f='${Version}' zookeeper 2>/dev/null | grep .
+    || apt-cache show --no-all-versions zookeeper | sed -n 's/^Version: //p'
+  register: zookeeper_pkg_version
+  changed_when: false
+  check_mode: no
+  tags: always
+
+- name: Require a supported ZooKeeper release.
+  assert:
+    that: zookeeper_pkg_version.stdout | regex_replace('^([0-9]+:)?([0-9.]+).*$', '\\2') is version('3.8.0', '>=')
+    msg: "The zookeeper package must be 3.8.0 or later (found {{ zookeeper_pkg_version.stdout }})."
+  tags: always
+
 - name: Apt install required system packages.
   apt: pkg={{item}} state=installed
   tags: bootstrap
@@ -12,6 +27,15 @@
 
 - name: Overwrite myid file.
   template: src=myid.j2 dest=/etc/zookeeper/conf/myid
+  tags: deploy
+  notify:
+    - Restart zookeeper
+
+- include: security.yml
+
+# DIGEST-MD5 SASL needs ZooKeeper's FIPS mode (on by default since 3.9) turned off.
+- name: Load the JAAS config in the server JVM.
+  lineinfile: dest=/etc/default/zookeeper regexp='^#?JAVA_OPTS=' line='JAVA_OPTS="-Djava.security.auth.login.config={{ zookeeper_conf_dir }}/jaas.conf -Dzookeeper.fips-mode=false"'
   tags: deploy
   notify:
     - Restart zookeeper

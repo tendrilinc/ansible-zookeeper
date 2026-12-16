@@ -1,0 +1,7 @@
+Server {
+    org.apache.zookeeper.server.auth.DigestLoginModule required
+{% for user, password in zookeeper_sasl_users.items() %}
+    user_{{ user }}="{{ password | replace('\\', '\\\\') | replace('"', '\\"') }}"
+{% endfor %}
+    ;
+};

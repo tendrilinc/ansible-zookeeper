@@ -1,11 +1,14 @@
 ---
 ansible_playbook_version: 0.1
 zookeeper_playbook_version: "0.9.2"
-zookeeper_version: 3.4.6
-zookeeper_url: http://www.us.apache.org/dist/zookeeper/zookeeper-{{zookeeper_version}}/zookeeper-{{zookeeper_version}}.tar.gz
+# Must be 3.8.0 or later (enforced by the role).
+zookeeper_version: 3.9.7
+zookeeper_url: https://archive.apache.org/dist/zookeeper/zookeeper-{{zookeeper_version}}/apache-zookeeper-{{zookeeper_version}}-bin.tar.gz
 
 apt_cache_timeout: 3600
 client_port: 2181
+# Address the client port binds to.
+client_port_address: "{{ ansible_default_ipv4.address }}"
 init_limit: 5
 sync_limit: 2
 tick_time: 2000
@@ -17,3 +20,19 @@ zookeeper_dir: /opt/zookeeper-{{zookeeper_version}}
 zookeeper_hosts:
   - host: "{{inventory_hostname}}" # the machine running
     id: 1
+
+# Every client session must authenticate with SASL (DIGEST-MD5) as one of
+# these users ({name: password}). Supply the passwords from a secret store
+# such as Ansible Vault.
+zookeeper_sasl_users: {}
+
+# Four-letter-word commands answered without authentication. ZooKeeper always
+# answers srvr (zkServer.sh status uses it).
+zookeeper_4lw_whitelist: ruok,srvr
+
+# PEM certificate, private key and CA certificate used to mutually
+# authenticate and encrypt quorum and leader-election traffic. Required when
+# zookeeper_hosts has more than one entry. Supply them from a secret store.
+zookeeper_quorum_tls_cert: ""
+zookeeper_quorum_tls_key: ""
+zookeeper_quorum_tls_ca: ""

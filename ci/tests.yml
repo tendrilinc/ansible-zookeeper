@@ -6,8 +6,8 @@
   gather_facts: false
   
   tasks:
-    - wait_for: port=2181 state=started delay=1
-    
-    - shell: echo stat | nc 127.0.0.1 2181
+    - wait_for: host={{ ansible_default_ipv4.address }} port=2181 state=started delay=1
+
+    - shell: echo ruok | nc {{ ansible_default_ipv4.address }} 2181
       register: status
-      failed_when: status.rc != 0
+      failed_when: status.rc != 0 or status.stdout != 'imok'
