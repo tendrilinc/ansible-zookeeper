@@ -1,0 +1,30 @@
+---
+- name: Write JAAS config for client SASL authentication.
+  template: src=jaas.conf.j2 dest={{ zookeeper_conf_dir }}/jaas.conf owner=zookeeper group=zookeeper mode=0400
+  no_log: true
+  tags: deploy
+  notify:
+    - Restart zookeeper
+
+- name: Write quorum TLS key store.
+  copy:
+    content: "{{ zookeeper_quorum_tls_key }}\n{{ zookeeper_quorum_tls_cert }}\n"
+    dest: "{{ zookeeper_conf_dir }}/quorum-keystore.pem"
+    owner: zookeeper
+    group: zookeeper
+    mode: "0400"
+  no_log: true
+  when: zookeeper_hosts | length > 1
+  tags: deploy
+  notify:
+    - Restart zookeeper
+
+- name: Write quorum TLS trust store.
+  copy:
+    content: "{{ zookeeper_quorum_tls_ca }}\n"
+    dest: "{{ zookeeper_conf_dir }}/quorum-truststore.pem"
+    mode: "0644"
+  when: zookeeper_hosts | length > 1
+  tags: deploy
+  notify:
+    - Restart zookeeper

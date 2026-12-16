@@ -1,6 +1,26 @@
 ---
+- name: Require a client port address.
+  assert:
+    that: client_port_address | length > 0
+    msg: "Set client_port_address."
+  tags: always
+
+- name: Require quorum TLS material for a multi-server ensemble.
+  assert:
+    that:
+      - zookeeper_quorum_tls_cert | length > 0
+      - zookeeper_quorum_tls_key | length > 0
+      - zookeeper_quorum_tls_ca | length > 0
+    msg: "Set zookeeper_quorum_tls_cert, zookeeper_quorum_tls_key and zookeeper_quorum_tls_ca when zookeeper_hosts has more than one entry."
+  when: zookeeper_hosts | length > 1
+  tags: always
+
 - include: Debian.yml
+  vars:
+    zookeeper_conf_dir: /etc/zookeeper/conf
   when: ansible_os_family == 'Debian'
 
 - include: RedHat.yml
+  vars:
+    zookeeper_conf_dir: "{{ zookeeper_dir }}/conf"
   when: ansible_os_family == 'RedHat'

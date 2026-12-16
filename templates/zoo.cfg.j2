@@ -2,9 +2,27 @@ tickTime={{ tick_time }}
 dataDir={{ data_dir }}
 dataLogDir={{ log_dir }}
 clientPort={{ client_port }}
+clientPortAddress={{ client_port_address }}
 initLimit={{ init_limit }}
 syncLimit={{ sync_limit }}
 
+# Reject sessions that have not authenticated with SASL.
+authProvider.sasl=org.apache.zookeeper.server.auth.SASLAuthenticationProvider
+enforce.auth.enabled=true
+enforce.auth.schemes=sasl
+
+# Unauthenticated admin interfaces.
+4lw.commands.whitelist={{ zookeeper_4lw_whitelist }}
+admin.enableServer=false
+
+{% if zookeeper_hosts | length > 1 %}
+# Mutual TLS for quorum and leader-election connections.
+sslQuorum=true
+ssl.quorum.keyStore.location={{ zookeeper_conf_dir }}/quorum-keystore.pem
+ssl.quorum.keyStore.type=PEM
+ssl.quorum.trustStore.location={{ zookeeper_conf_dir }}/quorum-truststore.pem
+ssl.quorum.trustStore.type=PEM
+{% endif %}
 
 {% for server in zookeeper_hosts %}
 {% if server.host is defined %}

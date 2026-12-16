@@ -1,4 +1,10 @@
 ---
+- name: Require a supported ZooKeeper release.
+  assert:
+    that: zookeeper_version is version('3.8.0', '>=')
+    msg: "zookeeper_version must be 3.8.0 or later."
+  tags: always
+
 - file: path=/opt/src state=directory
 - file: path={{zookeeper_dir}} state=directory
 
@@ -54,6 +60,19 @@
 
 - name: Write myid file.
   template: src=myid.j2 dest={{data_dir}}/myid owner=zookeeper group=zookeeper
+  tags: deploy
+  notify:
+    - Restart zookeeper
+
+- include: security.yml
+
+# DIGEST-MD5 SASL needs ZooKeeper's FIPS mode (on by default since 3.9) turned off.
+- name: Load the JAAS config in the server JVM.
+  copy:
+    content: "SERVER_JVMFLAGS=\"-Djava.security.auth.login.config={{ zookeeper_conf_dir }}/jaas.conf -Dzookeeper.fips-mode=false $SERVER_JVMFLAGS\"\n"
+    dest: "{{ zookeeper_conf_dir }}/java.env"
+    owner: zookeeper
+    group: zookeeper
   tags: deploy
   notify:
     - Restart zookeeper
