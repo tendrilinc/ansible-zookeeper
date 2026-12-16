@@ -3,7 +3,7 @@
 - file: path={{zookeeper_dir}} state=directory
 
 - name: Download zookeeper version.
-  get_url: url={{zookeeper_url}} dest=/opt/src/zookeeper-{{zookeeper_version}}.tar.gz
+  get_url: url={{zookeeper_url}} dest=/opt/src/zookeeper-{{zookeeper_version}}.tar.gz checksum=sha256:{{zookeeper_sha256}}
   tags: bootstrap
 
 - name: Install OS Packages

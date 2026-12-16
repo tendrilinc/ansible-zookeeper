@@ -2,7 +2,9 @@
 ansible_playbook_version: 0.1
 zookeeper_playbook_version: "0.9.2"
 zookeeper_version: 3.4.6
-zookeeper_url: http://www.us.apache.org/dist/zookeeper/zookeeper-{{zookeeper_version}}/zookeeper-{{zookeeper_version}}.tar.gz
+zookeeper_url: https://archive.apache.org/dist/zookeeper/zookeeper-{{zookeeper_version}}/zookeeper-{{zookeeper_version}}.tar.gz
+# SHA-256 of the zookeeper_version tarball. Must be updated whenever zookeeper_version or zookeeper_url is overridden.
+zookeeper_sha256: 01b3938547cd620dc4c93efe07c0360411f4a66962a70500b163b59014046994
 
 apt_cache_timeout: 3600
 client_port: 2181
